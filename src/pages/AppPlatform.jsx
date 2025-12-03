@@ -265,6 +265,110 @@ function AppPlatformContent() {
         }
     }, [handleLogout]);
 
+    /**
+     * ============================================================================
+     * 🔐 AUTHENTICATION APPROACH - Dual Login Support
+     * ============================================================================
+     *
+     * This app supports TWO login methods for לקוח (client) users:
+     *
+     * 1. GOOGLE SSO (Primary)
+     *    - User clicks "התחבר עם חשבון Google" button in LoginModal
+     *    - Redirects to Google OAuth via base44.auth.redirectToLogin()
+     *    - After successful Google auth, user returns to this page
+     *    - The useEffect below detects SSO authentication and auto-logs them in
+     *
+     * 2. USERNAME/PASSWORD (Fallback)
+     *    - User enters credentials in LoginModal form
+     *    - App checks against Client table for matching username/password
+     *    - Simpler flow, no redirect required
+     *
+     * SSO CHECK FLOW (this useEffect):
+     * ─────────────────────────────────
+     * 1. On page load, check if user is authenticated via base44.auth.isAuthenticated()
+     * 2. If authenticated (returned from Google), get their email via base44.auth.me()
+     * 3. Search Client table for matching email (case-insensitive)
+     *    - NOTE: Uses Client.list() + manual .find() because Client.filter() API is unreliable
+     * 4. If Client found → Auto-login with their permissions from the database
+     * 5. If no Client found → Create "pending" user (status: 'pending', no permissions)
+     *    - This allows new SSO users to access the app but with no privileges
+     *    - Admin can later add them to Client table to grant permissions
+     *
+     * WHY CHECK CLIENT TABLE FIRST (not localStorage)?
+     * ─────────────────────────────────────────────────
+     * - Admin may have added/updated the user's permissions since last visit
+     * - Always fetching fresh data ensures user sees current permissions
+     * - localStorage is updated after each successful check for offline/fast access
+     *
+     * EMPLOYEE/ADMIN LOGIN (עובד/מנהל):
+     * ──────────────────────────────────
+     * - Uses separate login flow with password only (no SSO)
+     * - Validates against employee/admin password lists
+     * ============================================================================
+     */
+    useEffect(() => {
+        const checkSSOAuth = async () => {
+            try {
+                const isAuthenticated = await base44.auth.isAuthenticated();
+                console.log('[SSO] isAuthenticated:', isAuthenticated);
+
+                if (isAuthenticated) {
+                    const ssoUser = await base44.auth.me();
+                    console.log('✅ SSO User:', ssoUser.email);
+
+                    // ALWAYS check Client table first (not localStorage)
+                    // This allows users added later by admin to be recognized
+                    const allClients = await base44.entities.Client.list();
+                    const client = allClients.find(c =>
+                        c.email?.toLowerCase() === ssoUser.email.toLowerCase()
+                    );
+
+                    if (client) {
+                        // Found Client - update localStorage with fresh data
+                        console.log('✅ Found Client record:', client.full_name);
+                        const cleanClient = {
+                            id: client.id,
+                            username: client.username,
+                            full_name: client.full_name,
+                            email: client.email,
+                            phone: client.phone,
+                            company: client.company,
+                            status: client.status,
+                            subscription_type: client.subscription_type,
+                            original_subscription_type: client.original_subscription_type,
+                            subscription_start_date: client.subscription_start_date,
+                            subscription_end_date: client.subscription_end_date,
+                            allowed_apps: client.allowed_apps || [],
+                            selected_basic_apps: client.selected_basic_apps || [],
+                            basic_apps_locked: client.basic_apps_locked || false,
+                            lifetime_courses: client.lifetime_courses || [],
+                            course_permissions: client.course_permissions || [],
+                            unique_app_permissions: client.unique_app_permissions || [],
+                            temp_trial_used: client.temp_trial_used || false
+                        };
+                        localStorage.setItem('currentUser', JSON.stringify(cleanClient));
+                        setCurrentUser(cleanClient);
+                    } else {
+                        // No Client record - create pending user in localStorage only
+                        console.log('⚠️ No Client record found for:', ssoUser.email);
+                        const pendingUser = {
+                            full_name: ssoUser.full_name || ssoUser.email,
+                            email: ssoUser.email,
+                            status: 'pending',
+                            subscription_type: 'ללא',
+                            allowed_apps: []
+                        };
+                        localStorage.setItem('currentUser', JSON.stringify(pendingUser));
+                        setCurrentUser(pendingUser);
+                    }
+                }
+            } catch (error) {
+                console.error('SSO check error:', error);
+            }
+        };
+        checkSSOAuth();
+    }, []);
+
     useEffect(() => {
         const loadSystemSettings = async () => {
             try {

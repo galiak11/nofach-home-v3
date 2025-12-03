@@ -334,8 +334,8 @@ ${resetUrl}
                                     </p>
                                 </CardHeader>
 
-                                <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6">
-                                    <div className="flex justify-center mb-4 sm:mb-6">
+                                <CardContent className="px-4 sm:px-6">
+                                    <div className="flex justify-center mb-5">
                                         <div className="bg-gray-100 rounded-lg sm:rounded-xl p-1 flex text-xs sm:text-sm w-full max-w-full mx-auto">
                                             <button
                                                 type="button"
@@ -377,108 +377,149 @@ ${resetUrl}
                                     </div>
 
                                     {error && (
-                                        <Alert variant="destructive">
+                                        <Alert variant="destructive" className="mb-4">
                                             <AlertDescription>{error}</AlertDescription>
                                         </Alert>
                                     )}
 
-                                    <form onSubmit={handleSubmit} className="space-y-4">
-                                        {loginMode === 'admin' ? (
-                                            <div className="space-y-2">
-                                                <Label htmlFor="adminCode">קוד מנהל</Label>
-                                                <Input
-                                                    id="adminCode"
-                                                    type="password"
-                                                    value={formData.adminCode}
-                                                    onChange={(e) => setFormData({...formData, adminCode: e.target.value})}
-                                                    placeholder="הזן קוד מנהל"
-                                                    className="h-12 text-center text-lg tracking-widest"
-                                                    required
-                                                    disabled={isSubmitting}
-                                                />
-                                            </div>
-                                        ) : (
-                                            <>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="username">
-                                                        {loginMode === 'employee' ? 'שם משתמש עובד' : 'שם משתמש'}
-                                                    </Label>
-                                                    <Input
-                                                        id="username"
-                                                        type="text"
-                                                        value={formData.username}
-                                                        onChange={(e) => setFormData({...formData, username: e.target.value})}
-                                                        placeholder="שם משתמש"
-                                                        className="h-12"
-                                                        required
-                                                        disabled={isSubmitting}
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="password">סיסמה</Label>
-                                                    <div className="relative">
-                                                        <Input
-                                                            id="password"
-                                                            type={showPassword ? "text" : "password"}
-                                                            value={formData.password}
-                                                            onChange={(e) => setFormData({...formData, password: e.target.value})}
-                                                            placeholder="סיסמה"
-                                                            className="h-12 pr-12"
-                                                            required
-                                                            disabled={isSubmitting}
-                                                        />
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setShowPassword(!showPassword)}
-                                                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                                                            disabled={isSubmitting}
-                                                        >
-                                                            {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </>
-                                        )}
-
-                                        <Button
-                                            type="submit"
-                                            disabled={isSubmitting || isLoading}
-                                            className="w-full h-12 font-medium shadow-lg hover:shadow-xl transition-all duration-200 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
-                                        >
-                                            {(isSubmitting || isLoading) ? (
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                                    מתחבר...
-                                                </div>
-                                            ) : (
+                                    {/* FIXED LAYOUT - all sections have fixed heights for consistent sizing across tabs */}
+                                    <div>
+                                        {/* Google SSO section - height: 120px (44px button + 76px divider area) */}
+                                        <div className="h-[120px]">
+                                            {loginMode === 'user' ? (
                                                 <>
-                                                    <LogIn className="w-4 h-4 mr-2" />
-                                                    {loginMode === 'admin' ? 'כניסת מנהל' : loginMode === 'employee' ? 'כניסת עובד' : 'התחבר'}
+                                                    <Button
+                                                        type="button"
+                                                        onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                                                        disabled={isSubmitting || isLoading}
+                                                        className="w-full h-11 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white flex-row-reverse"
+                                                    >
+                                                        <svg className="w-5 h-5 ml-3" viewBox="0 0 24 24">
+                                                            <path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                                            <path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                                            <path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                                            <path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                                        </svg>
+                                                        התחבר עם חשבון Google
+                                                    </Button>
+                                                    {/* Divider with more space above and below */}
+                                                    <div className="relative h-[76px] flex items-center">
+                                                        <div className="absolute inset-0 flex items-center">
+                                                            <div className="w-full border-t border-gray-300"></div>
+                                                        </div>
+                                                        <div className="relative flex justify-center text-sm w-full">
+                                                            <span className="px-4 bg-white text-gray-500">או התחבר עם סיסמה:</span>
+                                                        </div>
+                                                    </div>
                                                 </>
-                                            )}
-                                        </Button>
-                                    </form>
-
-                                    {loginMode === 'user' && (
-                                        <div className="space-y-2 text-center pt-2">
-                                            <button
-                                                onClick={() => setShowForgotPassword(true)}
-                                                className="text-purple-600 hover:text-purple-700 font-medium text-sm"
-                                                disabled={isSubmitting}
-                                            >
-                                                🔑 שכחתי סיסמה
-                                            </button>
-                                            <div>
-                                                <button
-                                                    onClick={onSwitchToRegister}
-                                                    className="text-blue-600 hover:text-blue-700 font-medium text-sm"
-                                                    disabled={isSubmitting}
-                                                >
-                                                    אין לך חשבון? הירשם כאן
-                                                </button>
-                                            </div>
+                                            ) : null}
                                         </div>
-                                    )}
+
+                                        {/* Form section - height: 116px (2 fields) */}
+                                        <form onSubmit={handleSubmit}>
+                                            <div className="h-[116px]">
+                                                {loginMode === 'admin' ? (
+                                                    <>
+                                                        <div className="flex items-center gap-4 h-[58px]">
+                                                            <Label htmlFor="adminCode" className="w-24 text-right shrink-0 font-medium">קוד מנהל</Label>
+                                                            <Input
+                                                                id="adminCode"
+                                                                type="password"
+                                                                value={formData.adminCode}
+                                                                onChange={(e) => setFormData({...formData, adminCode: e.target.value})}
+                                                                placeholder="הזן קוד מנהל"
+                                                                className="h-11 flex-1 text-center tracking-widest"
+                                                                required
+                                                                disabled={isSubmitting}
+                                                            />
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <div className="flex items-center gap-4 h-[58px]">
+                                                            <Label htmlFor="username" className="w-24 text-right shrink-0 font-medium">שם משתמש</Label>
+                                                            <Input
+                                                                id="username"
+                                                                type="text"
+                                                                value={formData.username}
+                                                                onChange={(e) => setFormData({...formData, username: e.target.value})}
+                                                                placeholder="שם משתמש"
+                                                                className="h-11 flex-1"
+                                                                required
+                                                                disabled={isSubmitting}
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center gap-4 h-[58px]">
+                                                            <Label htmlFor="password" className="w-24 text-right shrink-0 font-medium">סיסמה</Label>
+                                                            <div className="relative flex-1">
+                                                                <Input
+                                                                    id="password"
+                                                                    type={showPassword ? "text" : "password"}
+                                                                    value={formData.password}
+                                                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                                                    placeholder="סיסמה"
+                                                                    className="h-11 w-full"
+                                                                    required
+                                                                    disabled={isSubmitting}
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setShowPassword(!showPassword)}
+                                                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                                                    disabled={isSubmitting}
+                                                                >
+                                                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+
+                                            {/* Submit button - height: 52px (44px button + 8px margin) */}
+                                            <div className="h-[52px]">
+                                                <Button
+                                                    type="submit"
+                                                    disabled={isSubmitting || isLoading}
+                                                    className="w-full h-11 text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white"
+                                                >
+                                                    {(isSubmitting || isLoading) ? (
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                                            מתחבר...
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            <LogIn className="w-4 h-4 mr-2" />
+                                                            {loginMode === 'admin' ? 'כניסת מנהל' : loginMode === 'employee' ? 'כניסת עובד' : 'התחבר עם סיסמה'}
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </form>
+
+                                        {/* Footer links - height: 72px */}
+                                        <div className="h-[72px] flex flex-col justify-start pt-2">
+                                            {loginMode === 'user' ? (
+                                                <>
+                                                    <button
+                                                        onClick={() => setShowForgotPassword(true)}
+                                                        className="text-amber-600 hover:text-amber-700 font-medium text-xs block mx-auto"
+                                                        disabled={isSubmitting}
+                                                    >
+                                                        🔑 שכחתי סיסמה
+                                                    </button>
+                                                    <button
+                                                        onClick={onSwitchToRegister}
+                                                        className="text-blue-600 hover:text-blue-700 font-medium text-sm block mx-auto mt-6"
+                                                        disabled={isSubmitting}
+                                                    >
+                                                        אין לך חשבון? הירשם כאן
+                                                    </button>
+                                                </>
+                                            ) : null}
+                                        </div>
+                                    </div>
                                 </CardContent>
                             </motion.div>
                         )}
