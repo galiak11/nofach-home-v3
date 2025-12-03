@@ -4,7 +4,7 @@ import { CheckCircle, Loader2, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { createPageUrl } from './utils';
+import { createPageUrl } from '../utils';
 
 export default function PaymentSuccess() {
   const [status, setStatus] = useState('loading');
